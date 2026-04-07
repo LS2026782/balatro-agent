@@ -9,7 +9,7 @@ build/
 
 .venv/
 venv/
-env/
+/env/
 
 checkpoints/
 replays/
