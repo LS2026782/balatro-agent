@@ -1,0 +1,59 @@
+# ─────────────────────────────────────────────────────────────────────
+# Balatro Agent — Default Configuration
+# ─────────────────────────────────────────────────────────────────────
+# This file externalises environment-specific constants that were
+# previously hardcoded in Python source.  Override values by placing
+# a ``config/user.yaml`` alongside this file — it merges on top.
+#
+# See AUDIT_REMEDIATION_GUIDE.md § "Decoupling Magic Numbers from
+# Business Logic" for rationale.
+# ─────────────────────────────────────────────────────────────────────
+
+# ── Screen regions ──────────────────────────────────────────────────
+# All coordinates are calibrated for a 1920×1080 Balatro window.
+# Each region is [x, y, width, height].
+# Use the ``scale_regions()`` helper when running at a different
+# resolution.
+
+regions:
+  base_width: 1920
+  base_height: 1080
+
+  definitions:
+    hand_area:            [300, 750, 1320, 200]
+    joker_rack:           [300, 100, 1320, 150]
+    score_display:        [50, 418, 425, 80]
+    blind_target:         [195, 207, 265, 90]
+    money_display:        [195, 858, 260, 80]
+    hands_remaining:      [240, 736, 95, 106]
+    discards_remaining:   [340, 736, 130, 106]
+    ante_display:         [220, 948, 150, 132]
+    shop_slots:           [300, 300, 1320, 300]
+    consumable_slots:     [1600, 300, 250, 200]
+    boss_blind_icon:      [50, 200, 80, 80]
+    play_button:          [850, 920, 220, 60]
+    discard_button:       [850, 990, 220, 60]
+    reroll_button:        [850, 650, 220, 60]
+    phase_indicator:      [880, 20, 160, 40]
+
+
+# ── Action space ────────────────────────────────────────────────────
+# Structural parameters governing the discrete action layout.
+# Changing these values recomputes all derived offsets and the total
+# action count at import time.
+
+action_space:
+  max_hand_cards: 8
+  max_combo_select: 5
+  blind_select_count: 2
+  shop_buy_count: 5
+  shop_sell_count: 5
+  shop_reroll_count: 1
+  shop_use_consumable_slots: 2
+  shop_use_consumable_targets: 10
+  shop_rearrange_count: 20
+  shop_exit_count: 1
+  pack_select_count: 5
+  pack_skip_count: 1
+  max_joker_slots: 5
+  max_consumable_slots: 2

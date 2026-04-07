@@ -1,0 +1,39 @@
+[project]
+name = "balatro-agent"
+version = "0.1.0"
+description = "Superhuman Balatro AI agent using hierarchical reinforcement learning"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "torch>=2.1",
+    "gymnasium>=0.29",
+    "pydantic>=2.0",
+    "omegaconf>=2.3",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+vision = ["ultralytics>=8.0", "opencv-python>=4.8", "paddleocr>=2.7", "mss>=9.0", "onnxruntime>=1.16", "requests>=2.31"]
+training = ["tensorboard>=2.15", "wandb>=0.16"]
+interpretability = ["shap>=0.43", "lime>=0.2"]
+dev = ["pytest>=7.4", "pytest-cov>=4.1", "mypy>=1.7", "ruff>=0.1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/balatro"]

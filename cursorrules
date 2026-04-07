@@ -1,0 +1,87 @@
+BALATRO AGENT PROJECT — CURSOR RULES (REMEDIATION PHASE)
+PRIMARY DIRECTIVE
+The balatro-agent project has completed its initial 14-phase build. All 891 tests pass. The project is now in architectural remediation, guided by the expert audit document AUDIT_REMEDIATION_GUIDE.md in the project root. That document is the single authoritative source of truth for all refactoring work. Before modifying any code, consult the relevant section of the audit guide.
+The original build instructions (BALATRO_AGENT_BUILD_INSTRUCTIONS.md) remain available as a reference for understanding why things were built the way they were, but they no longer govern development decisions. Where the audit guide contradicts the original build instructions, the audit guide takes precedence.
+CORE PRINCIPLE: DO NO HARM
+This is a refactoring engagement, not a rewrite. The codebase has 891 passing tests. The single most important rule is:
+Never break what already works.
+Every refactoring task follows this cycle:
+
+Verify — Run the existing test suite before touching anything. Confirm green.
+Isolate — Work on exactly one audit item at a time. Never combine multiple refactors in a single pass.
+Refactor — Make the architectural change.
+Test — Run the full test suite. If anything fails, fix it before moving on.
+Confirm — State which audit item was addressed, what changed, and that all tests pass.
+
+REMEDIATION PRIORITY ORDER
+Work through audit items in the priority order defined in the Prioritized Remediation Matrix (see AUDIT_REMEDIATION_GUIDE.md). The order is:
+Critical Priority
+
+Remove subjective Joker tier heuristics from the RewardShaper potential function (src/balatro/env/reward.py)
+Decouple OCR pipeline from the Python event loop — batch tensor inputs, transition to OpenVINO/ONNX Runtime (src/balatro/vision/ocr.py)
+
+High Priority
+
+Refactor shared BalatroActorCritic to use separate Value/Policy heads for Tactical vs Strategic phases (src/balatro/agent/networks.py)
+Extract magic numbers from regions.py and action offsets from action_space.py into external config.yaml
+
+Medium Priority
+
+Dismantle ScoringEngine.score_hand monolith into Chain of Responsibility pattern (src/balatro/engine/scoring.py)
+Implement parameterized JokerHandler base classes to replace duplicated JSON logic (src/balatro/engine/jokers.py)
+
+Low Priority (Quick Wins)
+
+Replace continuous np.concatenate in FlattenObservation with pre-allocated memory views (src/balatro/env/wrappers.py)
+Eliminate silent _fallback = True exceptions in the vision pipeline — use strict RuntimeError halts (src/balatro/vision/detector.py, src/balatro/vision/ocr.py)
+
+Additional Items (from audit body, not in matrix)
+
+Resolve circular dependency in Joker registry via dependency inversion (src/balatro/engine/joker_registry.py, src/balatro/engine/jokers.py)
+Consolidate duplicated vision utility scripts into centralized vision_utils.py and api_client.py
+Refactor action space if/elif forest into dictionary-based mapping with ActionDecoder strategy pattern (src/balatro/env/action_space.py)
+Refactor synchronous DemoDatabase writes to async producer-consumer queue model (src/balatro/imitation/)
+Replace Pydantic model_copy(deep=True) with lightweight cloning for simulation-hot-path entities
+Purge dead code: scripts/play_with_overlay.py, src/balatro/imitation/overlay.py, calibrate_stub() in regions.py
+
+Do not skip items or reorder without explicit user approval.
+REFACTORING RULES
+
+One item at a time. Complete a single remediation item fully — including tests — before starting the next. If the user asks to jump ahead, confirm the current item's status first.
+Never invent architecture. The audit guide specifies the target patterns (Chain of Responsibility, Strategy, dependency inversion, pre-allocated memory views, etc.). Implement what the audit recommends. If you believe a different approach is superior:
+
+Stop before implementing.
+State: "The audit recommends [X]. I believe [Y] would be better because [reason]."
+Wait for explicit approval before deviating.
+
+
+Preserve all public interfaces unless the audit explicitly says to change them. Other modules depend on existing function signatures. If a refactor requires changing a public API, identify every caller first and update them in the same pass.
+Write migration tests. When refactoring a module, write tests that verify the new architecture produces identical outputs to the old one for a representative set of inputs. These tests prove behavioral equivalence.
+Update the remediation tracker. After completing each item, check it off in REMEDIATION_TRACKER.md with a one-line summary of what was done and the date.
+
+WHEN YOU ENCOUNTER AMBIGUITY
+If the audit guide is unclear on implementation specifics:
+
+Say: "The audit recommends [general approach] but does not specify [specific detail]. Here is my interpretation, based on [reasoning]."
+Proceed with your best interpretation.
+Flag it with a # AUDIT-INTERP: [explanation] comment in the code.
+
+CODE STANDARDS (UNCHANGED)
+These carry forward from the build phase:
+
+Python 3.11+, uv for dependency management
+Pydantic BaseModel for serializable data structures (but per audit item 13, evaluate lighter alternatives for simulation hot paths)
+enum.Enum / enum.IntEnum for categorical types
+No global mutable state — everything flows through GameState and EventBus
+No function longer than 50 lines — extract helpers
+Full type hints on all function signatures (mypy --strict compliant)
+Docstrings on every module, class, and public method
+Test coverage: >90% for all modules, >98% for scoring and hand evaluation
+
+SESSION START BEHAVIOR
+At the start of every new session or task:
+
+Check REMEDIATION_TRACKER.md to determine which item is next.
+State: "Resuming remediation. Next item: [item number and description]."
+Run the test suite to confirm the codebase is green before making changes.
+Proceed with the refactor.
